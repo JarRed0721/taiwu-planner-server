@@ -141,10 +141,23 @@ export default function BuildRoutes(app) {
     }
   };
 
+  const listUsingItem = async (req, res, next) => {
+    try {
+      const itemRef = req.params.id;
+      if (!ITEM_REF_PATTERN.test(itemRef)) {
+        return res.status(400).json({ error: "That is not a valid item id. Use ids like skill-12." });
+      }
+      res.json(await dao.findBuildsUsingItem(itemRef, 10));
+    } catch (error) {
+      next(error);
+    }
+  };
+
   app.get("/api/builds", list);
   app.get("/api/builds/:bid", getOne);
   app.post("/api/builds", requireLogin, create);
   app.put("/api/builds/:bid", requireLogin, update);
   app.delete("/api/builds/:bid", requireLogin, remove);
   app.get("/api/users/:uid/builds", listByOwner);
+  app.get("/api/game/items/:id/builds", listUsingItem);
 }

@@ -94,3 +94,29 @@ export const findAllBuilds = async ({ q, sect, sort, limit, offset }) => {
 
   return { builds: rows, total: totalRows[0].total };
 };
+
+export const findBuildsUsingItem = async (itemRef, limit) => {
+  const builds = await prisma.$queryRaw`
+    SELECT
+      b.id,
+      b.title,
+      b.updated_at AS "updatedAt",
+      u.id AS "ownerId",
+      u.username AS "ownerUsername",
+      u.display_name AS "ownerDisplayName",
+      (SELECT COUNT(*) FROM saved_builds s WHERE s.build_id = b.id)::int AS "saveCount"
+    FROM builds b
+    JOIN users u ON u.id = b.owner_id
+    WHERE EXISTS (
+      SELECT 1 FROM build_items bi WHERE bi.build_id = b.id AND bi.item_ref = ${itemRef}
+    )
+    ORDER BY "saveCount" DESC, b.created_at DESC, b.id DESC
+    LIMIT ${limit}
+  `;
+  const totalRows = await prisma.$queryRaw`
+    SELECT COUNT(DISTINCT bi.build_id)::int AS total
+    FROM build_items bi
+    WHERE bi.item_ref = ${itemRef}
+  `;
+  return { builds, total: totalRows[0].total };
+};

@@ -34,7 +34,7 @@ Built as the final project for CS4550 Web Development at Northeastern University
 | Builds | `GET /api/builds?q=&sort=&page=&limit=`, `GET /api/builds/:bid`, `POST /api/builds`, `PUT /api/builds/:bid`, `DELETE /api/builds/:bid`, `GET /api/users/:uid/builds` |
 | Saved builds | `GET /api/users/:uid/saved-builds`, `POST /api/users/:uid/saved-builds/:bid`, `DELETE /api/users/:uid/saved-builds/:bid`, `GET /api/builds/:bid/saves` |
 | Favorite items | `GET /api/users/:uid/favorite-items`, `POST /api/users/:uid/favorite-items/:itemId`, `DELETE /api/users/:uid/favorite-items/:itemId`, `GET /api/game/items/:id/favorites` |
-| Game data | `GET /api/game/search?criteria=&kind=&sect=&type=&grade=&slot=&page=`, `GET /api/game/items/:id`, `GET /api/game/meta` |
+| Game data | `GET /api/game/search?criteria=&kind=&sect=&type=&grade=&slot=&page=`, `GET /api/game/items/:id`, `GET /api/game/meta`, `GET /api/game/items/:id/builds` (local builds using the item, most saved first) |
 
 Errors are JSON `{ "error": "..." }` with a message that says how to fix the request.
 
