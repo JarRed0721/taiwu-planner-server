@@ -1,7 +1,12 @@
 import bcrypt from "bcrypt";
 import { prisma } from "../Taiwu/prisma.js";
 
-const SEED_PASSWORD = "password123";
+const seedPassword = process.env.SEED_PASSWORD ?? "";
+
+if (seedPassword.length < 8) {
+  console.error("Set SEED_PASSWORD in .env (at least 8 characters) before running the seed.");
+  process.exit(1);
+}
 
 const seedUsers = [
   { username: "admin", displayName: "Admin", email: "admin@example.com", role: "ADMIN" },
@@ -9,12 +14,12 @@ const seedUsers = [
   { username: "bob", displayName: "Bob", email: "bob@example.com", role: "USER" },
 ];
 
-const passwordHash = await bcrypt.hash(SEED_PASSWORD, 10);
+const passwordHash = await bcrypt.hash(seedPassword, 10);
 
 for (const user of seedUsers) {
   await prisma.user.upsert({
     where: { username: user.username },
-    update: {},
+    update: { passwordHash },
     create: {
       ...user,
       passwordHash,
@@ -24,5 +29,5 @@ for (const user of seedUsers) {
   });
 }
 
-console.log(`Seeded users admin, alice, bob. Password for all: ${SEED_PASSWORD}`);
+console.log("Seeded users admin, alice and bob with the password from SEED_PASSWORD.");
 await prisma.$disconnect();
