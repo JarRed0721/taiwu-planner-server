@@ -30,3 +30,58 @@ export const createUser = ({ username, passwordHash, displayName, email, role })
     },
     select: publicUserSelect,
   });
+
+const profileSelect = {
+  ...publicUserSelect,
+  userProfile: { select: { favoriteSect: true, bio: true } },
+  adminProfile: { select: { adminSince: true } },
+};
+
+export const findUserProfileById = (id) =>
+  prisma.user.findUnique({ where: { id }, select: profileSelect });
+
+export const updateUser = (id, { role, displayName, email, bio }) =>
+  prisma.user.update({
+    where: { id },
+    data: {
+      displayName,
+      email,
+      userProfile:
+        role === "USER"
+          ? { upsert: { create: { bio }, update: { bio } } }
+          : undefined,
+    },
+    select: profileSelect,
+  });
+
+export const findAllUsers = () => prisma.$queryRaw`
+  SELECT
+    u.id,
+    u.username,
+    u.display_name AS "displayName",
+    u.email,
+    u.role,
+    u.is_banned AS "isBanned",
+    u.created_at AS "createdAt",
+    COUNT(b.id)::int AS "buildCount"
+  FROM users u
+  LEFT JOIN builds b ON b.owner_id = u.id
+  GROUP BY u.id
+  ORDER BY u.created_at DESC
+`;
+
+export const updateUserRole = (id, role) =>
+  prisma.user.update({
+    where: { id },
+    data: {
+      role,
+      userProfile: role === "USER" ? { upsert: { create: {}, update: {} } } : undefined,
+      adminProfile: role === "ADMIN" ? { upsert: { create: {}, update: {} } } : undefined,
+    },
+    select: publicUserSelect,
+  });
+
+export const updateUserBan = (id, isBanned) =>
+  prisma.user.update({ where: { id }, data: { isBanned }, select: publicUserSelect });
+
+export const deleteUser = (id) => prisma.user.delete({ where: { id } });

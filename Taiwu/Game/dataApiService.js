@@ -1,7 +1,7 @@
 const TIMEOUT_MS = 60000;
 const META_TTL_MS = 6 * 60 * 60 * 1000;
 
-const ALLOWED_FILTERS = ["kind", "sect", "type", "category", "grade", "slot", "public", "page", "limit"];
+const ALLOWED_FILTERS = ["kind", "sect", "type", "category", "grade", "slot", "page", "limit"];
 
 export class DataApiError extends Error {
   constructor(status, message) {
@@ -56,6 +56,7 @@ const request = async (path) => {
 
 export const searchItems = (criteria, filters = {}) => {
   const params = new URLSearchParams();
+  params.set("public", "true");
   if (criteria) params.set("q", criteria);
   for (const name of ALLOWED_FILTERS) {
     const value = filters[name];

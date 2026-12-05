@@ -22,20 +22,21 @@ model User {
   isBanned     Boolean  @default(false) @map("is_banned")
   createdAt    DateTime @default(now()) @map("created_at")
 
-  userProfile  UserProfile?
-  adminProfile AdminProfile?
-  builds       Build[]
-  comments     Comment[]
-  savedBuilds  SavedBuild[]
+  userProfile   UserProfile?
+  adminProfile  AdminProfile?
+  builds        Build[]
+  comments      Comment[]
+  savedBuilds   SavedBuild[]
+  favoriteItems FavoriteItem[]
 
   @@map("users")
 }
 
 model UserProfile {
-  userId        Int     @id @map("user_id")
-  favoriteSect  String? @map("favorite_sect")
-  playstyle     String?
-  bio           String?
+  userId       Int     @id @map("user_id")
+  favoriteSect String? @map("favorite_sect")
+  playstyle    String?
+  bio          String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -43,9 +44,9 @@ model UserProfile {
 }
 
 model AdminProfile {
-  userId          Int       @id @map("user_id")
-  adminSince      DateTime  @default(now()) @map("admin_since")
-  moderationNotes String?   @map("moderation_notes")
+  userId          Int      @id @map("user_id")
+  adminSince      DateTime @default(now()) @map("admin_since")
+  moderationNotes String?  @map("moderation_notes")
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -62,10 +63,10 @@ model Build {
   createdAt   DateTime @default(now()) @map("created_at")
   updatedAt   DateTime @updatedAt @map("updated_at")
 
-  owner       User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  items       BuildItem[]
-  comments    Comment[]
-  savedBy     SavedBuild[]
+  owner    User         @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  items    BuildItem[]
+  comments Comment[]
+  savedBy  SavedBuild[]
 
   @@index([ownerId])
   @@index([sect])
@@ -111,6 +112,18 @@ model Comment {
   @@index([buildId])
   @@index([authorId])
   @@map("comments")
+}
+
+model FavoriteItem {
+  userId    Int      @map("user_id")
+  itemRef   String   @map("item_ref")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, itemRef])
+  @@index([itemRef])
+  @@map("favorite_items")
 }
 
 model SavedBuild {
